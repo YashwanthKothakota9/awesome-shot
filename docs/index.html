@@ -49,6 +49,8 @@
   @keyframes fade { 0%,18% { opacity:0 } 26%,78% { opacity:1 } 84%,100% { opacity:0 } }
   @keyframes blink { 50% { opacity:0 } }
 
+  .demo { margin:28px auto 64px; max-width:820px; text-align:center; }
+  .demo video { width:100%; border-radius:22px; box-shadow:0 30px 80px rgba(0,0,0,.25); border:1px solid var(--line); display:block; }
   .features { display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:16px; margin-bottom:64px; }
   .card { background:var(--card); border:1px solid var(--line); border-radius:18px; padding:22px; }
   .card b { display:block; font-size:17px; margin-bottom:4px; }
@@ -77,19 +79,9 @@
     <p class="small">Free · Open source · macOS 14 Sonoma or later · Apple silicon &amp; Intel</p>
   </header>
 
-  <div class="stage" aria-hidden="true">
-    <div class="menubar"></div>
-    <div class="island">
-      <div class="row"><span>◉ Screenshot</span><span>✕</span></div>
-      <div class="body">
-        <div class="thumb"></div>
-        <div class="name">
-          <div class="field">Flight Booking Confirmation</div>
-          <div class="pill">📁 Travel ⇅</div>
-          <div class="actions"><div class="icons"><span></span><span></span></div><div class="save">Save</div></div>
-        </div>
-      </div>
-    </div>
+  <div class="demo">
+    <video src="demo.mp4" poster="poster.jpg" autoplay muted loop playsinline aria-label="Awesome Shot in action: a screenshot pops out of the notch, gets a name, a big preview, and is saved"></video>
+    <p class="small">Real recording: take a screenshot, name it, preview it, save.</p>
   </div>
 
   <section class="features">

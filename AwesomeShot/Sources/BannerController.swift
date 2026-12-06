@@ -150,6 +150,7 @@ final class BannerController {
             panel.makeKey()
         }
         startCountdown(seconds: state.autoDismissSeconds)
+        if UserDefaults.standard.bool(forKey: "demoScript") { runDemoScript() }
     }
 
     /// "1254 × 412 · 240 KB"
@@ -320,6 +321,25 @@ final class BannerController {
         NSApp.activate(ignoringOtherApps: true)
         if open.runModal() == .OK, let url = open.url { selectFolder(url) }
         panel?.makeKey()
+    }
+
+    /// Scripted walkthrough used only to record the website demo (launch with `-demoScript YES`).
+    private func runDemoScript() {
+        let title = "Awesome Shot Landing Page"
+        let start = 1.6
+        DispatchQueue.main.asyncAfter(deadline: .now() + start) { self.model.userInteracted(); self.model.nameEdited = true; self.model.name = "" }
+        for (i, _) in title.enumerated() {
+            DispatchQueue.main.asyncAfter(deadline: .now() + start + 0.15 + Double(i) * 0.055) {
+                self.model.name = String(title.prefix(i + 1))
+            }
+        }
+        let afterTyping = start + 0.3 + Double(title.count) * 0.055
+        DispatchQueue.main.asyncAfter(deadline: .now() + afterTyping + 0.6) { self.togglePreview() }
+        DispatchQueue.main.asyncAfter(deadline: .now() + afterTyping + 2.6) { self.togglePreview() }
+        DispatchQueue.main.asyncAfter(deadline: .now() + afterTyping + 3.6) {
+            self.model.copyToClipboard = false
+            self.save()
+        }
     }
 
     /// Keeps the panel pinned to the top centre of the current screen at the given size.

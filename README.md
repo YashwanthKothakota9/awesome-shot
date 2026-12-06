@@ -4,6 +4,10 @@ A tiny macOS menu-bar app that makes the screenshots you already take better.
 Press **⌘⇧3**, **⌘⇧4** or **⌘⇧5** as usual, and a banner grows out of the MacBook notch
 (top centre on Macs without one) so you can **name the screenshot and choose where it goes** in a second.
 
+[![Awesome Shot demo](docs/poster.jpg)](https://yashwanthkothakota9.github.io/awesome-shot/)
+
+▶︎ [Watch the demo video](docs/demo.mp4) · [Website](https://yashwanthkothakota9.github.io/awesome-shot/)
+
 ## Features
 
 - Works with Apple's own shortcuts: nothing new to learn

@@ -1,0 +1,40 @@
+name: AwesomeShot
+options:
+  bundleIdPrefix: com.yashwanthkothakota
+  deploymentTarget:
+    macOS: "14.0"
+  createIntermediateGroups: true
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    MARKETING_VERSION: "1.0.0"
+    CURRENT_PROJECT_VERSION: "1"
+targets:
+  AwesomeShot:
+    type: application
+    platform: macOS
+    sources:
+      - AwesomeShot/Sources
+      - AwesomeShot/Resources
+    info:
+      path: AwesomeShot/Info.plist
+      properties:
+        CFBundleDisplayName: Awesome Shot
+        CFBundleName: Awesome Shot
+        LSUIElement: true
+        LSApplicationCategoryType: public.app-category.productivity
+        NSHumanReadableCopyright: "© 2026 Yashwanth Kothakota"
+        NSDesktopFolderUsageDescription: "Awesome Shot watches your screenshot folder so it can rename and move new screenshots for you."
+        NSDocumentsFolderUsageDescription: "Awesome Shot saves screenshots to the folder you choose."
+        NSDownloadsFolderUsageDescription: "Awesome Shot saves screenshots to the folder you choose."
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.yashwanthkothakota.AwesomeShot
+        PRODUCT_NAME: Awesome Shot
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ENABLE_HARDENED_RUNTIME: YES
+        CODE_SIGN_IDENTITY: "-"
+        CODE_SIGN_STYLE: Manual
+        ENABLE_APP_SANDBOX: NO
+        GENERATE_INFOPLIST_FILE: NO
+        COMBINE_HIDPI_IMAGES: YES

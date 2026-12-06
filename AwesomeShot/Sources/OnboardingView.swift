@@ -74,8 +74,7 @@ struct OnboardingView: View {
             .ignoresSafeArea()
         )
         .onAppear {
-            accessGranted = (try? FileManager.default.contentsOfDirectory(
-                atPath: ScreenshotWatcher.currentScreenshotFolder().path)) != nil && state.hasCompletedOnboarding
+            accessGranted = Permission.hasFolderAccess
         }
     }
 

@@ -119,7 +119,7 @@ enum NameSuggester {
             let words = t.split(separator: " ")
             let letters = t.filter(\.isLetter).count
             let range = NSRange(t.startIndex..., in: t)
-            return (2...8).contains(words.count) && letters * 3 > t.count * 2 && !t.contains("http")
+            return (2...8).contains(words.count) && letters * 3 > t.count * 2 && !t.contains("http") && !t.contains("...") && !t.contains("…")
                 && noise.firstMatch(in: t, range: range) == nil
         }
         let ranked = candidates.sorted { $0.height > $1.height }

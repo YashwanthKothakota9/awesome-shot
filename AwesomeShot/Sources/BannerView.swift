@@ -122,7 +122,6 @@ struct BannerView: View {
         .background(
             shape
                 .fill(palette.island)
-                .shadow(color: model.systemIsDark ? Color(red: 0.4, green: 0.3, blue: 1).opacity(isOpen ? 0.3 : 0) : .clear, radius: 24, y: 6)
                 .shadow(color: palette.shadow.opacity(isOpen ? 1 : 0), radius: 22, y: 12)
         )
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
@@ -140,7 +139,7 @@ struct BannerView: View {
     private var header: some View {
         HStack(spacing: 6) {
             Image(systemName: "camera.aperture")
-                .foregroundStyle(Self.accent)
+                .foregroundStyle(palette.secondary)
                 .symbolEffect(.bounce, value: model.phase == .header)
             Text(model.phase == .preview ? "Preview" : "Screenshot")
                 .foregroundStyle(palette.primary)
@@ -192,8 +191,8 @@ struct BannerView: View {
             VStack(alignment: .leading, spacing: 0) {
                 nameField
                 Rectangle()
-                    .fill(nameFocused ? AnyShapeStyle(Self.accent) : AnyShapeStyle(palette.hairline))
-                    .frame(height: nameFocused ? 1.5 : 1)
+                    .fill(nameFocused ? palette.secondary : palette.hairline)
+                    .frame(height: 1)
                     .animation(.easeOut(duration: 0.2), value: nameFocused)
                     .padding(.top, 6)
                 folderMenu
@@ -211,10 +210,9 @@ struct BannerView: View {
                     Button { controller.save() } label: {
                         Text("Save")
                             .font(.system(size: 13, weight: .semibold))
-                            .foregroundStyle(.white)
-                            .padding(.horizontal, 22).frame(height: 30)
-                            .background(Capsule().fill(Self.accent))
-                            .shadow(color: Color.purple.opacity(0.35), radius: 8, y: 3)
+                            .foregroundStyle(palette.island)
+                            .padding(.horizontal, 20).frame(height: 30)
+                            .background(Capsule().fill(palette.primary))
                     }
                     .buttonStyle(PressableStyle())
                     .keyboardShortcut(.defaultAction)
@@ -284,7 +282,7 @@ struct BannerView: View {
                 }
             } label: {
                 Image(systemName: "sparkles")
-                    .foregroundStyle(Self.accent)
+                    .foregroundStyle(palette.secondary)
                     .symbolEffect(.pulse, options: .repeating, isActive: model.isNaming)
             }
             .menuStyle(.borderlessButton)
@@ -294,34 +292,25 @@ struct BannerView: View {
         }
     }
 
-    /// Quiet "📁 Desktop ⌄" destination picker.
+    /// "📁 Desktop ⌃⌄" pill: clearly a dropdown, opens a native folder menu.
     private var folderMenu: some View {
-        Menu {
-            ForEach(model.quickFolders, id: \.self) { folder in
-                Button {
-                    controller.selectFolder(folder)
-                } label: {
-                    if folder.standardizedFileURL == model.folder.standardizedFileURL {
-                        Label(folder.lastPathComponent, systemImage: "checkmark")
-                    } else {
-                        Text(folder.lastPathComponent)
-                    }
-                }
-            }
-            Divider()
-            Button("Choose Folder…") { controller.chooseFolder() }
-        } label: {
-            HStack(spacing: 5) {
-                Image(systemName: "folder.fill").foregroundStyle(Self.accent)
-                Text(model.folder.lastPathComponent).foregroundStyle(palette.primary.opacity(0.8))
-                Image(systemName: "chevron.down").font(.system(size: 8, weight: .bold)).foregroundStyle(palette.secondary)
+        Button { controller.showFolderMenu() } label: {
+            HStack(spacing: 6) {
+                Image(systemName: "folder.fill")
+                Text(model.folder.lastPathComponent)
+                    .lineLimit(1)
+                    .foregroundStyle(palette.primary)
+                Image(systemName: "chevron.up.chevron.down")
+                    .font(.system(size: 9, weight: .bold))
             }
             .font(.system(size: 12, weight: .medium))
+            .foregroundStyle(palette.secondary)
+            .padding(.horizontal, 10)
+            .frame(height: 26)
+            .background(Capsule().fill(palette.control))
         }
-        .menuStyle(.borderlessButton)
-        .menuIndicator(.hidden)
-        .fixedSize()
-        .help(model.folder.path)
+        .buttonStyle(PressableStyle())
+        .help("Change where it's saved: \(model.folder.path)")
     }
 
     private func iconButton(symbol: String, tint: Color?, hoverTint: Color? = nil, help: String, action: @escaping () -> Void) -> some View {
@@ -332,9 +321,9 @@ struct BannerView: View {
     private var countdownBar: some View {
         GeometryReader { geo in
             Capsule()
-                .fill(Self.accent)
+                .fill(palette.hairline)
                 .frame(width: geo.size.width * model.progress, height: 2)
-                .opacity(model.timerActive ? 0.5 : 0)
+                .opacity(model.timerActive ? 1 : 0)
         }
         .frame(height: 2)
         .animation(.easeOut(duration: 0.3), value: model.timerActive)

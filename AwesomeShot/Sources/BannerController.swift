@@ -173,6 +173,28 @@ final class BannerController {
         return unique.prefix(4).map { URL(fileURLWithPath: $0) }
     }
 
+    /// Native dropdown under the mouse: quick folders, then "Choose Folder…".
+    func showFolderMenu() {
+        model.userInteracted()
+        let menu = NSMenu()
+        for folder in model.quickFolders {
+            let item = NSMenuItem(title: folder.lastPathComponent, action: #selector(FolderMenuTarget.pick(_:)), keyEquivalent: "")
+            item.target = FolderMenuTarget.shared
+            item.representedObject = folder
+            item.image = NSWorkspace.shared.icon(forFile: folder.path)
+            item.image?.size = NSSize(width: 16, height: 16)
+            item.state = folder.standardizedFileURL == model.folder.standardizedFileURL ? .on : .off
+            item.toolTip = folder.path
+            menu.addItem(item)
+        }
+        menu.addItem(.separator())
+        let choose = NSMenuItem(title: "Choose Folder…", action: #selector(FolderMenuTarget.choose(_:)), keyEquivalent: "")
+        choose.target = FolderMenuTarget.shared
+        menu.addItem(choose)
+        FolderMenuTarget.shared.controller = self
+        menu.popUp(positioning: nil, at: NSEvent.mouseLocation, in: nil)
+    }
+
     func selectFolder(_ url: URL) {
         model.userInteracted()
         withAnimation(.spring(duration: 0.3, bounce: 0.3)) {
@@ -281,7 +303,7 @@ final class BannerController {
 
     func trash() {
         if let url = model.url { ScreenshotSaver.moveToTrash(url) }
-        dismiss(with: BannerResult(title: "Moved to Bin", detail: "Undo from Finder", symbol: "trash.fill", tint: .red))
+        dismiss(with: BannerResult(title: "Moved to Bin", detail: "", symbol: "trash.fill", tint: .red))
     }
 
     func chooseFolder() {
@@ -361,4 +383,15 @@ final class BannerController {
             }
         }
     }
+}
+
+/// Bridges NSMenu item actions back to the banner controller.
+@MainActor
+final class FolderMenuTarget: NSObject {
+    static let shared = FolderMenuTarget()
+    weak var controller: BannerController?
+    @objc func pick(_ sender: NSMenuItem) {
+        if let url = sender.representedObject as? URL { controller?.selectFolder(url) }
+    }
+    @objc func choose(_ sender: NSMenuItem) { controller?.chooseFolder() }
 }

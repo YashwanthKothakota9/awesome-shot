@@ -35,6 +35,10 @@ final class AppState: ObservableObject {
     @Published var lastFolderPath: String? { didSet { defaults.set(lastFolderPath, forKey: "lastFolderPath") } }
     @Published var recentFolderPaths: [String] { didSet { defaults.set(recentFolderPaths, forKey: "recentFolderPaths") } }
     @Published var recents: [RecentShot] { didSet { saveRecents() } }
+    var permissionGranted: Bool {
+        get { defaults.bool(forKey: "permissionGranted") }
+        set { defaults.set(newValue, forKey: "permissionGranted") }
+    }
     var didConfigureInstantBanner: Bool {
         get { defaults.bool(forKey: "didConfigureInstantBanner") }
         set { defaults.set(newValue, forKey: "didConfigureInstantBanner") }

@@ -97,6 +97,8 @@ final class BannerController {
         model.name = model.suggestions.first ?? shot.url.deletingPathExtension().lastPathComponent
         model.folder = state.preferredFolder(sourceFolder: shot.url.deletingLastPathComponent())
         model.copyToClipboard = state.autoCopy
+        copiedChangeCount = nil
+        if model.copyToClipboard { copyNow() }
         model.queuedCount = queue.count
         model.errorMessage = nil
         model.result = nil
@@ -278,6 +280,26 @@ final class BannerController {
 
     // MARK: - Actions
 
+    /// Pasteboard changeCount right after we copied the current screenshot, so turning copy off
+    /// only clears the clipboard when it still holds our image.
+    private var copiedChangeCount: Int?
+
+    private func copyNow() {
+        guard let url = model.url else { return }
+        ScreenshotSaver.copyToClipboard(url)
+        copiedChangeCount = NSPasteboard.general.changeCount
+    }
+
+    func toggleCopy() {
+        model.copyToClipboard.toggle()
+        if model.copyToClipboard {
+            copyNow()
+        } else if copiedChangeCount == NSPasteboard.general.changeCount {
+            NSPasteboard.general.clearContents()
+            copiedChangeCount = nil
+        }
+    }
+
     func save() {
         guard let url = model.url else { return }
         do {
@@ -295,9 +317,6 @@ final class BannerController {
 
     func keepOriginal() {
         if model.phase == .preview { closePreview(); return }
-        if let url = model.url, model.copyToClipboard {
-            ScreenshotSaver.copyToClipboard(url)
-        }
         dismiss(with: BannerResult(title: "Kept", detail: model.copyToClipboard ? "Copied to clipboard" : "Left as is",
                                    symbol: "tray.and.arrow.down.fill", tint: .blue))
     }

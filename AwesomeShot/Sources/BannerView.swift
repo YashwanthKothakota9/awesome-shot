@@ -201,8 +201,8 @@ struct BannerView: View {
                 HStack(spacing: 8) {
                     iconButton(symbol: model.copyToClipboard ? "doc.on.doc.fill" : "doc.on.doc",
                                tint: model.copyToClipboard ? .green : nil,
-                               help: model.copyToClipboard ? "Will copy to clipboard" : "Don't copy to clipboard") {
-                        withAnimation(.spring(duration: 0.25, bounce: 0.4)) { model.copyToClipboard.toggle() }
+                               help: model.copyToClipboard ? "Copied to clipboard" : "Copy to clipboard") {
+                        withAnimation(.spring(duration: 0.25, bounce: 0.4)) { controller.toggleCopy() }
                         model.userInteracted()
                     }
                     iconButton(symbol: "trash", tint: nil, hoverTint: .red, help: "Move to Bin") { controller.trash() }

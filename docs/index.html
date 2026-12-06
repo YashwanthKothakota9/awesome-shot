@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Awesome Shot: name your Mac screenshots from the notch</title>
+<meta name="description" content="A free macOS menu-bar app. Press ⌘⇧3, ⌘⇧4 or ⌘⇧5 as usual and Awesome Shot pops out of the notch so you can name, preview and file every screenshot.">
+<meta property="og:title" content="Awesome Shot">
+<meta property="og:description" content="Name and file your Mac screenshots right from the notch.">
+<meta property="og:image" content="https://yashwanthkothakota9.github.io/awesome-shot/icon.png">
+<link rel="icon" href="icon.png">
+<style>
+  :root { --bg:#f5f5f7; --fg:#1d1d1f; --muted:#6e6e73; --card:#fff; --line:rgba(0,0,0,.08); }
+  @media (prefers-color-scheme: dark) { :root { --bg:#0b0b0d; --fg:#f5f5f7; --muted:#98989d; --card:#161618; --line:rgba(255,255,255,.1); } }
+  * { box-sizing:border-box; margin:0; }
+  body { font:17px/1.5 -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", sans-serif; background:var(--bg); color:var(--fg); -webkit-font-smoothing:antialiased; }
+  .wrap { max-width:960px; margin:0 auto; padding:0 24px; }
+  header { text-align:center; padding:72px 0 40px; }
+  header img { width:112px; height:112px; }
+  h1 { font-size:56px; letter-spacing:-.03em; line-height:1.05; margin:18px 0 12px; }
+  .lead { font-size:21px; color:var(--muted); max-width:620px; margin:0 auto; }
+  .cta { margin-top:30px; display:flex; gap:14px; justify-content:center; flex-wrap:wrap; align-items:center; }
+  .btn { display:inline-flex; align-items:center; gap:8px; padding:13px 26px; border-radius:999px; font-weight:600; text-decoration:none; font-size:16px; }
+  .primary { background:var(--fg); color:var(--bg); }
+  .ghost { color:var(--fg); border:1px solid var(--line); }
+  .small { font-size:13px; color:var(--muted); margin-top:12px; }
+  kbd { font:600 15px -apple-system, sans-serif; padding:2px 8px; border-radius:7px; border:1px solid var(--line); background:var(--card); }
+
+  /* Notch demo */
+  .stage { margin:28px auto 64px; max-width:760px; height:300px; border-radius:22px; position:relative; overflow:hidden;
+           background:linear-gradient(135deg,#3a2f8f,#1e5bb8 60%,#0d1b3a); box-shadow:0 30px 80px rgba(0,0,0,.25); }
+  .menubar { position:absolute; inset:0 0 auto 0; height:30px; background:rgba(0,0,0,.25); }
+  .island { position:absolute; top:0; left:50%; transform:translateX(-50%); background:#000; color:#fff;
+            width:150px; height:30px; border-radius:0 0 14px 14px; overflow:hidden; animation:grow 6s ease-in-out infinite; }
+  .island .row { display:flex; justify-content:space-between; padding:6px 16px 0; font-size:12px; font-weight:600; opacity:0; animation:fade 6s infinite; }
+  .island .body { display:flex; gap:16px; padding:16px 20px; opacity:0; animation:fade 6s infinite; }
+  .thumb { width:128px; height:82px; border-radius:12px; background:linear-gradient(135deg,#5b4bd6,#2a8cf0); flex:none; }
+  .name { flex:1; display:flex; flex-direction:column; gap:10px; }
+  .field { font-size:16px; font-weight:600; border-bottom:1px solid rgba(255,255,255,.3); padding-bottom:6px; }
+  .field::after { content:"|"; animation:blink 1s steps(1) infinite; margin-left:1px; }
+  .pill { align-self:flex-start; font-size:12px; color:#aaa; background:rgba(255,255,255,.1); border-radius:999px; padding:4px 10px; }
+  .actions { display:flex; justify-content:space-between; align-items:center; }
+  .icons span { display:inline-block; width:30px; height:26px; border-radius:999px; background:rgba(255,255,255,.1); margin-right:6px; }
+  .save { background:#fff; color:#000; border-radius:999px; padding:5px 18px; font-size:13px; font-weight:600; }
+  @keyframes grow { 0%,8% { width:150px; height:30px; border-radius:0 0 12px 12px }
+                    16% { width:470px; height:30px; border-radius:0 0 16px 16px }
+                    24%,80% { width:470px; height:166px; border-radius:0 0 30px 30px }
+                    90%,100% { width:150px; height:30px; border-radius:0 0 12px 12px } }
+  @keyframes fade { 0%,18% { opacity:0 } 26%,78% { opacity:1 } 84%,100% { opacity:0 } }
+  @keyframes blink { 50% { opacity:0 } }
+
+  .features { display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:16px; margin-bottom:64px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:18px; padding:22px; }
+  .card b { display:block; font-size:17px; margin-bottom:4px; }
+  .card p { color:var(--muted); font-size:15px; }
+  .install { background:var(--card); border:1px solid var(--line); border-radius:18px; padding:28px; margin-bottom:64px; }
+  .install h2 { font-size:28px; letter-spacing:-.02em; margin-bottom:12px; }
+  .install ol { padding-left:20px; color:var(--muted); }
+  .install li { margin:6px 0; }
+  .install li b { color:var(--fg); }
+  footer { text-align:center; color:var(--muted); font-size:14px; padding:24px 0 48px; }
+  footer a { color:inherit; }
+  .badge { margin-top:18px; }
+  @media (max-width:600px) { h1 { font-size:40px } .stage { height:240px } .island .body { display:none } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <img src="icon.png" alt="Awesome Shot icon">
+    <h1>Awesome Shot</h1>
+    <p class="lead">Take screenshots the way you always do. Awesome Shot pops out of the notch so you can name them and put them where they belong, in a second.</p>
+    <div class="cta">
+      <a class="btn primary" href="https://github.com/YashwanthKothakota9/awesome-shot/releases/latest/download/AwesomeShot.dmg"> Download for Mac</a>
+      <a class="btn ghost" href="https://github.com/YashwanthKothakota9/awesome-shot">View on GitHub</a>
+    </div>
+    <p class="small">Free · Open source · macOS 14 Sonoma or later · Apple silicon &amp; Intel</p>
+  </header>
+
+  <div class="stage" aria-hidden="true">
+    <div class="menubar"></div>
+    <div class="island">
+      <div class="row"><span>◉ Screenshot</span><span>✕</span></div>
+      <div class="body">
+        <div class="thumb"></div>
+        <div class="name">
+          <div class="field">Flight Booking Confirmation</div>
+          <div class="pill">📁 Travel ⇅</div>
+          <div class="actions"><div class="icons"><span></span><span></span></div><div class="save">Save</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <section class="features">
+    <div class="card"><b>Nothing new to learn</b><p>Works with Apple's own <kbd>⌘⇧3</kbd> <kbd>⌘⇧4</kbd> <kbd>⌘⇧5</kbd>. No new shortcuts, no extra windows.</p></div>
+    <div class="card"><b>Pops out of the notch</b><p>A Dynamic-Island-style banner appears the instant you take a screenshot, then tucks itself away.</p></div>
+    <div class="card"><b>✨ Smart names</b><p>Reads the text in your screenshot on-device and suggests a real name, with Apple Intelligence when available.</p></div>
+    <div class="card"><b>Right folder, one click</b><p>Pick Desktop, a recent folder or any folder. Press <kbd>↩</kbd> to save, <kbd>esc</kbd> to leave it.</p></div>
+    <div class="card"><b>Preview, copy, delete</b><p>Click the thumbnail for a big preview, copy to the clipboard, drag it into any app, or bin it.</p></div>
+    <div class="card"><b>Private by design</b><p>Everything happens on your Mac. No account, no network access, no analytics.</p></div>
+  </section>
+
+  <section class="install">
+    <h2>Install in a minute</h2>
+    <ol>
+      <li><b>Download</b> AwesomeShot.dmg and open it.</li>
+      <li><b>Double-click Awesome Shot</b>. It offers to move itself into Applications.</li>
+      <li>If macOS says it can't verify the developer, <b>right-click the app › Open</b> (or System Settings › Privacy &amp; Security › Open Anyway). It isn't notarized yet.</li>
+      <li>Click <b>Allow</b> so it can watch for new screenshots. Look for the camera icon in your menu bar.</li>
+    </ol>
+  </section>
+
+  <footer>
+    Made by <a href="https://github.com/YashwanthKothakota9">Yashwanth Kothakota</a> · MIT License
+    <div class="badge">
+      <a href="https://www.trymacapps.com" target="_blank" rel="noopener"><img src="https://www.trymacapps.com/badge.png" alt="Featured on TryMacApps" height="54"></a>
+    </div>
+  </footer>
+</div>
+</body>
+</html>
